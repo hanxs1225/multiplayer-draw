@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>双人默契考验 · 联机小游戏</title>
+<style>
+:root{--bg:#0e131d;--card:#171e2b;--card2:#1e2737;--line:#2c374b;--text:#eef2f8;--muted:#8d9ab2;
+  --gold:#ecc27a;--blue:#79a5ff;--green:#7fd1a8;--red:#e88383}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1c2740,var(--bg) 65%);
+  color:var(--text);min-height:100dvh;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.5;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input{user-select:text;-webkit-user-select:text;font-size:16px}
+.hidden{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:16px 15px calc(36px + env(safe-area-inset-bottom))}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13px}
+.nav a{color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.nav span{color:var(--muted);font-size:12px}
+.lobby{margin:4vh auto 0}
+.logo{text-align:center;margin-bottom:22px}
+.logo h1{margin:0;font-size:28px;letter-spacing:2px}
+.logo p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);margin-bottom:13px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:11px 13px;outline:none;font-family:inherit}
+input:focus{border-color:var(--gold)}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{background:var(--gold);color:#1b160c;font-weight:700;border-radius:11px;padding:12px 16px;
+  font-size:14px;width:100%;margin-top:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500;margin:0;width:auto;padding:8px 12px;font-size:12.5px}
+.btn.ghost:hover{border-color:var(--gold)}
+.code-in{letter-spacing:5px;text-transform:uppercase;font-weight:700;text-align:center;font-size:18px}
+.err{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
+.notice{color:var(--gold);font-size:12px;min-height:18px;margin-top:8px;text-align:center}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.room-code{background:var(--card);border:1px solid var(--gold);color:var(--gold);border-radius:10px;
+  padding:7px 14px;font-size:16px;font-weight:700;letter-spacing:3px;cursor:pointer}
+.room-code small{display:block;font-size:10px;letter-spacing:0;color:var(--muted);font-weight:400;text-align:center}
+.top .spacer{flex:1}
+.players{display:flex;gap:9px;margin-bottom:14px}
+.player{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;font-size:13px;min-width:0}
+.player.active{border-color:var(--gold)}
+.player.off{opacity:.5}
+.player .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#101520;font-weight:700;flex:none}
+.player .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.player .sc{color:var(--gold);font-weight:700}
+.host-tag{font-size:10px;color:var(--gold);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px 18px;margin-bottom:13px}
+.cat-label{font-size:12px;color:var(--muted);margin:0 0 9px}
+.cat-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.cat{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 14px;font-size:12.5px}
+.cat.sel{border-color:var(--gold);color:var(--gold)}
+.cat:disabled{cursor:default}
+.howto{font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:10px}
+.progress{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:11px}
+.role{display:inline-block;background:var(--card2);border:1px solid var(--gold);color:var(--gold);
+  border-radius:999px;padding:4px 12px;font-size:12px;font-weight:650}
+.q{font-size:18px;font-weight:700;line-height:1.55;margin:12px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:14px 15px;font-size:14px;display:flex;align-items:center;gap:11px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.sel{border-color:var(--gold);background:#2a291f}
+.opt .k{width:24px;height:24px;border-radius:7px;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:11px;color:var(--muted);flex:none}
+.opt.sel .k{color:var(--gold);border-color:var(--gold)}
+.wait-tip{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+.reveal{border-radius:13px;padding:14px 15px;margin-top:14px;border:1px solid var(--line);background:var(--card2)}
+.reveal.ok{border-color:var(--green);background:#1b352c}
+.reveal.no{border-color:var(--red);background:#352326}
+.reveal .big{font-size:18px;font-weight:750;margin-bottom:5px}
+.reveal.ok .big{color:var(--green)}
+.reveal.no .big{color:var(--red)}
+.reveal .ans{font-size:13px;color:var(--text);margin:6px 0}
+.reveal .ans b{color:var(--gold)}
+.reveal .say{font-size:12.5px;color:var(--muted);margin-top:8px}
+.title{text-align:center;padding:14px 0 6px}
+.title .t{font-size:28px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.title .pct{font-size:44px;font-weight:800;color:var(--green);line-height:1.2;margin:8px 0}
+.title .d{font-size:13px;color:var(--muted)}
+.hist{font-size:12.5px;display:grid;gap:8px;margin-top:10px}
+.h-row{background:var(--card2);border-radius:9px;padding:9px 11px;border-left:3px solid var(--red)}
+.h-row.ok{border-color:var(--green)}
+.h-row .hq{color:var(--text);margin-bottom:3px}
+.h-row .ha{color:var(--muted);font-size:11.5px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000;display:none}
+@media(max-width:480px){.wrap{padding:12px 12px calc(30px + env(safe-area-inset-bottom))}.q{font-size:16px}.opt{padding:13px 13px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="nav"><a href="/">← 一起画猜</a><span>双人默契考验</span></div>
+
+  <div id="lobby" class="lobby">
+    <div class="logo"><h1>双人默契考验</h1><p>你猜对方会怎么选 · 选到同一个答案就加分</p></div>
+    <div class="panel">
+      <label>你的昵称</label>
+      <input id="nameA" placeholder="输入昵称" maxlength="14" value="玩家">
+      <label style="margin-top:12px">房间号（可选，留空随机）</label>
+      <input id="codeIn" class="code-in" placeholder="4 位字母或数字" maxlength="4" autocomplete="off">
+      <button class="btn" id="createBtn" type="button">创建 2 人房间，邀请朋友</button>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="panel">
+      <label>已有房间号？</label>
+      <div class="row" style="display:flex;gap:8px">
+        <input id="roomInput" class="code-in" placeholder="4 位房间码" maxlength="4" autocomplete="off" style="flex:1">
+        <button class="btn ghost" id="joinBtn" type="button">加入</button>
+      </div>
+      <div class="notice" id="notice"></div>
+    </div>
+  </div>
+
+  <div id="room" class="hidden">
+    <div class="top">
+      <div class="room-code" id="codeBox">----<small>点击复制房间码</small></div>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="inviteBtn" type="button">邀请链接</button>
+      <button class="btn ghost" id="leaveBtn" type="button">退出</button>
+    </div>
+    <div class="players" id="players"></div>
+
+    <div id="waiting" class="card">
+      <div class="cat-label">题库分类</div>
+      <div class="cat-row" id="catRow"></div>
+      <div class="cat-label">一共几题</div>
+      <div class="cat-row" id="roundRow"></div>
+      <button class="btn" id="startBtn" type="button">开始默契考验</button>
+      <div class="howto">每回合一人猜对方、一人答自己，各自选完才揭晓；下一题互换角色。选到同一个选项，两人各 +10 默契分。</div>
+    </div>
+
+    <div id="playing" class="hidden">
+      <div class="card">
+        <div class="progress"><span id="roundTag">第 1 / 8 题</span><span id="roleTag" class="role">你猜对方</span></div>
+        <div class="q" id="qText"></div>
+        <div class="opts" id="opts"></div>
+        <div class="wait-tip" id="waitTip"></div>
+        <div id="revealSlot"></div>
+      </div>
+    </div>
+
+    <div id="over" class="hidden">
+      <div class="card">
+        <div class="title" id="overTitle"></div>
+        <button class="btn" id="againBtn" type="button">再来一局</button>
+      </div>
+      <div class="card"><div class="cat-label">逐题回顾</div><div class="hist" id="hist"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meta={categories:[],rounds:[],questionCount:0}, me=null, state=null, es=null, lastPhase='';
+const remember=n=>{try{localStorage.setItem('duo_name',n)}catch(e){}};
+const recall=()=>{try{return localStorage.getItem('duo_name')||''}catch(e){return ''}};
+function showErr(t){$('#err').textContent=t;$('#notice').textContent=''}
+function post(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'请求失败');return d})}
+
+function renderOpts(){
+  if(!state||!state.question||state.phase!=='play'){$('#opts').innerHTML='';return}
+  const letters=['A','B','C','D'];
+  $('#opts').innerHTML=state.question.o.map((o,i)=>
+    `<button type="button" class="opt ${state.myChoice===i?'sel':''}" data-opt="${i}" ${state.myChoice!==null?'disabled':''}>
+      <span class="k">${letters[i]}</span><span>${esc(o)}</span></button>`).join('');
+  const tip=$('#waitTip');
+  if(state.myChoice===null) tip.textContent=state.partnerDone?'对方已选好，就等你了…':'各自选择，不要商量哦';
+  else tip.textContent=state.partnerDone?'双方已选，正在揭晓…':'你已选好，等对方…';
+}
+function renderReveal(){
+  const slot=$('#revealSlot');
+  if(!state||state.phase!=='reveal'||!state.reveal){slot.innerHTML='';return}
+  const r=state.reveal, letters=['A','B','C','D'];
+  slot.innerHTML=`<div class="reveal ${r.match?'ok':'no'}">
+    <div class="big">${r.match?'默契命中！+10 分':'没猜中，差一点点'}</div>
+    <div class="ans"><b>${esc(r.guesserName)}</b> 猜的是：${letters[r.guess]} · ${esc(r.options[r.guess])}</div>
+    <div class="ans"><b>${esc(r.answererName)}</b> 选的是：${letters[r.answer]} · ${esc(r.options[r.answer])}</div>
+    <div class="say">${esc(r.text)}</div>
+    <button class="btn" id="nextBtn" type="button">下一题 →</button>
+  </div>`;
+  $('#nextBtn').onclick=()=>act('next');
+}
+function renderOver(){
+  if(!state||state.phase!=='over')return;
+  const t=state.titles;
+  $('#overTitle').innerHTML=`<div class="d">默契称号</div><div class="t">${esc(t.name)}</div>
+    <div class="pct">${t.pct}%</div><div class="d">${t.hit} / ${t.total} 题命中 · ${esc(t.desc)}</div>`;
+  $('#hist').innerHTML=state.history.map(h=>{
+    const letters=['A','B','C','D'];
+    return `<div class="h-row ${h.match?'ok':''}"><div class="hq">${esc(h.q)}</div>
+      <div class="ha">${esc(h.guesserName)}猜「${esc(h.options[h.guess])}」 · ${esc(h.answererName)}选「${esc(h.options[h.answer])}」 ${h.match?'✓ 命中':'✗ 未中'}</div></div>`;
+  }).join('');
+}
+function render(){
+  if(!state||!me)return;
+  $('#codeBox').innerHTML=esc(state.code)+'<small>点击复制房间码</small>';
+  $('#players').innerHTML=state.players.map(p=>
+    `<div class="player ${p.id===state.guesserId&&state.phase==='play'?'active':''} ${p.offline?'off':''}">
+      <span class="av" style="background:${p.color}">${esc(p.name.slice(0,1))}</span>
+      <span class="nm">${esc(p.name)}${p.id===me.id?'（你）':''}${p.host?'<span class="host-tag">房主</span>':''}${p.offline?'（离线）':''}</span>
+      <span class="sc">${p.score}</span></div>`).join('');
+  const wait=state.phase==='lobby', over=state.phase==='over';
+  $('#waiting').classList.toggle('hidden',!wait);
+  $('#playing').classList.toggle('hidden',wait||over);
+  $('#over').classList.toggle('hidden',!over);
+  $('#startBtn').disabled=!(me.host&&state.players.length===2);
+  $('#againBtn').disabled=!me.host;
+  $('#catRow').innerHTML=meta.categories.map(c=>
+    `<button type="button" class="cat ${state.category===c?'sel':''}" data-cat="${esc(c)}" ${me.host?'':'disabled'}>${esc(c)}</button>`).join('');
+  $('#roundRow').innerHTML=meta.rounds.map(n=>
+    `<button type="button" class="cat ${state.rounds===n?'sel':''}" data-rounds="${n}" ${me.host?'':'disabled'}>${n} 题</button>`).join('');
+  if(!wait&&!over){
+    $('#roundTag').textContent=`第 ${state.round} / ${state.rounds} 题`;
+    $('#roleTag').textContent=state.myRole==='guess'?'你猜对方':'对方猜你';
+    $('#qText').textContent=state.myRole==='guess'?`${state.question.q}（猜对方会选哪个）`:`${state.question.q}（选你自己会选哪个）`;
+    renderOpts(); renderReveal();
+  }
+  if(over)renderOver();
+  if(state.phase==='reveal'&&lastPhase!=='reveal')sound(state.reveal.match);
+  if(state.phase==='over'&&lastPhase!=='over'){sound(true);confetti()}
+  lastPhase=state.phase;
+}
+function act(type,payload={}){return post('/api/duo/action',{room:state.code,id:me.id,type,payload}).catch(()=>{})}
+function connect(data){
+  me=data; window.__duoState=null;
+  $('#lobby').classList.add('hidden'); $('#room').classList.remove('hidden');
+  lastPhase='';
+  if(es)es.close();
+  es=new EventSource(`/api/duo/events?room=${encodeURIComponent(data.room)}&id=${encodeURIComponent(data.id)}`);
+  es.addEventListener('state',e=>{state=JSON.parse(e.data);render()});
+}
+function backLobby(msg){
+  if(es)es.close(); es=null; me=null; state=null; lastPhase='';
+  $('#room').classList.add('hidden'); $('#lobby').classList.remove('hidden');
+  $('#nameA').value=recall()||'玩家'; $('#notice').textContent=msg||'';
+}
+function inviteLink(){return location.origin+'/duo?room='+state.code}
+function copy(text,btn,label){
+  const done=()=>{const old=btn.textContent;btn.textContent='已复制';setTimeout(()=>btn.textContent=old,1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>prompt('复制这条：',text));
+  else { const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){prompt('复制这条：',text)}ta.remove(); }
+}
+function sound(ok){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=new C();
+    const notes=ok?[523,659,784]:[330,262];
+    notes.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.001,a.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,a.currentTime+i*.09+.02);
+      g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.09+.22);
+      o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.09);o.stop(a.currentTime+i*.09+.24)});
+  }catch(e){}
+}
+function confetti(){
+  const cv=$('#confetti'),ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;cv.style.display='block';
+  const cs=['#ecc27a','#7fd1a8','#79a5ff','#e88383','#e57bb8'],ps=Array.from({length:70},()=>
+    ({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*2.5,vy:2+Math.random()*3,
+      s:5+Math.random()*6,c:cs[Math.random()*cs.length|0],r:Math.random()*6}));
+  let n=0;
+  (function loop(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.08;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore()});
+    if(++n<130)requestAnimationFrame(loop);else cv.style.display='none'})();
+}
+
+(async()=>{
+  meta=await fetch('/api/duo/meta').then(r=>r.json()).catch(()=>meta);
+  const saved=recall(); if(saved)$('#nameA').value=saved;
+  $('#createBtn').onclick=async()=>{
+    showErr('');const name=$('#nameA').value.trim();remember(name);
+    try{const d=await post('/api/duo/create',{name,code:$('#codeIn').value.trim()});connect(d)}
+    catch(e){showErr(e.message)}
+  };
+  $('#joinBtn').onclick=async()=>{
+    showErr('');const code=$('#roomInput').value.trim().toUpperCase();
+    if(code.length!==4){showErr('请输入 4 位房间码');return}
+    const name=$('#nameA').value.trim();remember(name);
+    try{connect(await post('/api/duo/join',{room:code,name}))}
+    catch(e){showErr(e.message)}
+  };
+  $('#codeBox').onclick=()=>{if(state)copy(state.code,$('#codeBox'),'点击复制房间码')};
+  $('#inviteBtn').onclick=()=>{if(state)copy(inviteLink(),$('#inviteBtn'),'邀请链接')};
+  $('#leaveBtn').onclick=()=>{if(es)es.close();backLobby('已退出房间，可以重新创建或加入')};
+  $('#catRow').onclick=e=>{const el=e.target.closest('.cat');if(el&&me&&me.host&&state&&state.phase==='lobby')act('category',{category:el.dataset.cat})};
+  $('#roundRow').onclick=e=>{const el=e.target.closest('.cat');if(el&&me&&me.host&&state&&state.phase==='lobby')act('rounds',{rounds:Number(el.dataset.rounds)})};
+  $('#startBtn').onclick=()=>act('start');
+  $('#againBtn').onclick=()=>act('again');
+  $('#opts').onclick=e=>{const el=e.target.closest('.opt');if(el&&state&&state.phase==='play'&&state.myChoice===null)act('choose',{option:Number(el.dataset.opt)})};
+  // 点邀请链接自动进房
+  const q=new URLSearchParams(location.search), code=q.get('room');
+  if(code&&/^[A-Z0-9]{4}$/i.test(code)){
+    const name=recall()||'玩家';remember(name);
+    try{connect(await post('/api/duo/join',{room:code.toUpperCase(),name}))}
+    catch(e){$('#roomInput').value=code.toUpperCase();showErr('自动进房失败：'+e.message+'，可手动点加入')}
+  }
+})();
+</script>
+</body>
+</html>

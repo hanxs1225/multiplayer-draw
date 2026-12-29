@@ -250,6 +250,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
+  // 双人默契考验由 duo.js 单独处理，避免与画猜路由冲突
+  if (u.pathname === '/duo' || u.pathname === '/duo.html' || u.pathname.startsWith('/api/duo/')) return;
   if (u.pathname === '/api/create' && req.method === 'POST') {
     const b = await readBody(req);
     let code = String(b.code || '').trim().toUpperCase();
@@ -325,4 +327,5 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => console.log('联机画猜服务已启动，端口 ' + PORT));
+require('./duo')(server);
+server.listen(PORT, '0.0.0.0', () => console.log('联机游戏服务已启动，端口 ' + PORT));
