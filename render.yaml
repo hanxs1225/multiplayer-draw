@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: draw-guess-together
+    runtime: node
+    plan: free
+    autoDeploy: true
+    startCommand: node server.js
+    healthCheckPath: /api/meta
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
