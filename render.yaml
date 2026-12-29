@@ -1,3 +1,4 @@
+# 联机画猜 + 双人默契考验
 services:
   - type: web
     name: draw-guess-together
